@@ -1,4 +1,5 @@
 class Employee < ApplicationRecord
+    validates :full_name, :job_title, :country, :salary, presence: true
     def deduction
         gross_salary = salary
         if country.downcase == "india"
