@@ -52,7 +52,20 @@ RSpec.describe "Employees API", type: :request do
       employee = Employee.create(full_name: "John Doe", job_title: "Software Engineer", country: "India", salary: 100000)
       get "/employees/#{employee.id}/salary"
       json = JSON.parse(response.body)
-      expect(json["net_salary"]).to eq(90000)
+      expect(json["net_salary"]).to eq(90000)   
+    end
+    it "it calculates net salary for other countries" do
+        employee = Employee.create(full_name: "Jane Doe", job_title: "Software Engineer", country: "USA", salary: 100000)
+        get "/employees/#{employee.id}/salary"
+        json = JSON.parse(response.body)
+        expect(json["net_salary"]).to eq(88000)
+        expect(json["deduction"]).to eq(12000)
+ 
+        other_employee = Employee.create(full_name: "Jane Doe", job_title: "Software Engineer", country: "UK", salary: 100000)
+        get "/employees/#{other_employee.id}/salary"
+        json = JSON.parse(response.body)
+        expect(json["net_salary"]).to eq(100000)
+        expect(json["deduction"]).to eq(0)
     end
   end
 end
