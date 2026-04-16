@@ -13,4 +13,37 @@ RSpec.describe "Employees API", type: :request do
       expect(response).to have_http_status(:created)
     end
   end
+  describe "GET /employees" do
+    it "returns a list of employees" do
+      get "/employees"
+      expect(response).to have_http_status(:ok)
+    end
+  end
+  describe "GET /employees/:id" do
+    it "returns a specific employee" do
+      employee = Employee.create(full_name: "John Doe", job_title: "Software Engineer", country: "India", salary: 100000)
+      get "/employees/#{employee.id}"
+      expect(response).to have_http_status(:ok)
+    end
+  end
+    describe "PUT /employees/:id" do
+    it "updates a specific employee" do
+      employee = Employee.create(full_name: "John Doe", job_title: "Software Engineer", country: "India", salary: 100000)
+      updated_params = {
+        full_name: "John Doe Updated",
+        job_title: "Senior Software Engineer",
+        country: "India",
+        salary: 120000
+      }
+      put "/employees/#{employee.id}", params: { employee: updated_params }
+      expect(response).to have_http_status(:ok)
+    end
+  end
+  describe "DELETE /employees/:id" do
+    it "deletes a specific employee" do
+      employee = Employee.create(full_name: "John Doe", job_title: "Software Engineer", country: "India", salary: 100000)
+      delete "/employees/#{employee.id}"
+      expect(response).to have_http_status(:no_content)
+    end
+  end
 end
