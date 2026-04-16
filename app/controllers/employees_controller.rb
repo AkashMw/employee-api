@@ -30,12 +30,17 @@ class EmployeesController < ApplicationController
     end
 
     def salary
+
         @employee = Employee.find(params[:id])
-        net_salary = @employee.salary
+        gross_salary = @employee.salary
+        deduction = 0
         if @employee.country.downcase == "india"
-            net_salary *= 0.9
-        end 
-        render json: { net_salary: net_salary }
+            deduction = gross_salary * 0.1
+        elsif @employee.country.downcase == "usa"
+            deduction = gross_salary * 0.12
+        end
+        net_salary = gross_salary - deduction
+        render json: { gross_salary: gross_salary, net_salary: net_salary, deduction: deduction }, status: :ok
     end
     
     private
