@@ -6,4 +6,5 @@ Rails.application.routes.draw do
   end
 
   get "/metrics/country/:country", to: "metrics#country"
+  get "/metrics/job/:title", to: "metrics#job"
 end
