@@ -1,5 +1,4 @@
 class EmployeesController < ApplicationController
-
     def index
         @employees = Employee.all
         render json: @employees
@@ -10,17 +9,22 @@ class EmployeesController < ApplicationController
         render json: @employee
     end
 
-
-
     def create
-        @employee = Employee.create(employee_params)
-        render json: @employee, status: :created
+        @employee = Employee.new(employee_params)
+        if @employee.save
+            render json: @employee, status: :created
+        else
+            render json: @employee.errors, status: :unprocessable_entity
+        end
     end
 
-    def update 
+    def update
         @employee = Employee.find(params[:id])
-        @employee.update(employee_params)
-        render json: @employee, status: :ok
+        if @employee.update(employee_params)
+            render json: @employee, status: :ok
+        else
+            render json: @employee.errors, status: :unprocessable_entity
+        end
     end
 
     def destroy
@@ -30,21 +34,12 @@ class EmployeesController < ApplicationController
     end
 
     def salary
-
         @employee = Employee.find(params[:id])
-        gross_salary = @employee.salary
-        deduction = 0
-        if @employee.country.downcase == "india"
-            deduction = gross_salary * 0.1
-        elsif @employee.country.downcase == "usa"
-            deduction = gross_salary * 0.12
-        end
-        net_salary = gross_salary - deduction
-        render json: { gross_salary: gross_salary, net_salary: net_salary, deduction: deduction }, status: :ok
+        render json: { gross_salary: @employee.salary, net_salary: @employee.net_salary, deduction: @employee.deduction }, status: :ok
     end
-    
+
     private
-    
+
     def employee_params
         params.require(:employee).permit(:full_name, :job_title, :country, :salary)
     end
