@@ -28,6 +28,15 @@ class EmployeesController < ApplicationController
         @employee.destroy
         head :no_content
     end
+
+    def salary
+        @employee = Employee.find(params[:id])
+        net_salary = @employee.salary
+        if @employee.country.downcase == "india"
+            net_salary *= 0.9
+        end 
+        render json: { net_salary: net_salary }
+    end
     
     private
     
